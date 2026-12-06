@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gift Sniper · TON Connect</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font: 16px system-ui, sans-serif; color: #f4f1fb; background: #0c0a14; }
+    main { width: min(460px, calc(100vw - 32px)); padding: 28px;
+      border: 1px solid #49356d; border-radius: 16px; background: #181329; }
+    h1 { margin: 0 0 12px; font-size: 24px; }
+    p { color: #b6abc9; line-height: 1.5; }
+    #ton-connect { margin: 24px 0; }
+    #address { overflow-wrap: anywhere; color: #a88afa; }
+  </style>
+  <script src="https://unpkg.com/@tonconnect/ui@5.0.4/dist/tonconnect-ui.min.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Кошелёк TON</h1>
+    <p>Подключение через TON Connect. Gift Sniper не запрашивает секретную фразу и не отправляет транзакции с этой страницы.</p>
+    <div id="ton-connect"></div>
+    <p id="status">Ожидаем подключения…</p>
+    <p id="address"></p>
+  </main>
+  <script>
+    window.__giftSniperWallet = { connected: false, address: '', chain: '' };
+    try {
+      const ui = new TON_CONNECT_UI.TonConnectUI({
+        manifestUrl: new URL('tonconnect-manifest.json', location.href).href,
+        buttonRootId: 'ton-connect',
+        analytics: { mode: 'off' },
+        uiPreferences: { theme: 'DARK', borderRadius: 's' }
+      });
+      ui.onStatusChange(wallet => {
+        const account = wallet?.account;
+        window.__giftSniperWallet = {
+          connected: Boolean(account), address: account?.address || '', chain: account?.chain || ''
+        };
+        document.getElementById('status').textContent = account ? 'Кошелёк подключён' : 'Кошелёк не подключён';
+        document.getElementById('address').textContent = account?.address || '';
+      });
+    } catch (error) {
+      document.getElementById('status').textContent = 'Ошибка TON Connect: ' + error.message;
+    }
+  </script>
+</body>
+</html>
